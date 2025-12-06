@@ -3,44 +3,43 @@
 namespace App\Livewire\Admin;
 
 use Livewire\Component;
-use Livewire\WithFileUploads; // Wajib buat upload foto
+use Livewire\WithFileUploads;
 use Livewire\Attributes\Layout;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Ingredient;
 use App\Models\ProductRecipe;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 #[Layout('components.layouts.admin')]
 class ProductForm extends Component
 {
     use WithFileUploads;
 
-    public $productId; // Kalau mode edit
+    public $productId;
     
     // Data Produk
     public $name, $price, $category_id, $description;
-    public $image, $newImage; // $image buat data lama, $newImage buat upload baru
+    public $image, $newImage; 
     public $is_active = true;
 
-    // Data Resep (Dynamic Input)
+    // Data Resep
     public $recipeItems = []; 
 
     public function mount($id = null)
     {
+        // ... (Bagian mount ini biarkan seperti kode sebelumnya) ...
         if ($id) {
-            // MODE EDIT
             $this->productId = $id;
             $product = Product::with('recipes')->findOrFail($id);
-
             $this->name = $product->name;
             $this->price = $product->price;
             $this->category_id = $product->category_id;
             $this->description = $product->description;
-            $this->image = $product->image; // Simpan path gambar lama
+            $this->image = $product->image;
             $this->is_active = $product->is_active;
 
-            // Load Resep Lama ke Inputan
             foreach($product->recipes as $recipe) {
                 $this->recipeItems[] = [
                     'ingredient_id' => $recipe->ingredient_id,
@@ -48,46 +47,52 @@ class ProductForm extends Component
                 ];
             }
         } else {
-            // MODE CREATE: Kasih 1 baris kosong biar gak bingung
             $this->recipeItems[] = ['ingredient_id' => '', 'quantity' => ''];
         }
     }
 
-    // Fungsi Tambah Baris Bahan
     public function addIngredient()
     {
         $this->recipeItems[] = ['ingredient_id' => '', 'quantity' => ''];
     }
 
-    // Fungsi Hapus Baris Bahan
     public function removeIngredient($index)
     {
         unset($this->recipeItems[$index]);
-        $this->recipeItems = array_values($this->recipeItems); // Re-index array
+        $this->recipeItems = array_values($this->recipeItems);
     }
 
     public function save()
     {
+        // 1. BERSIHKAN RESEP KOSONG DULU
+        // Kita buang baris yang ingredient_id-nya kosong/null
+        $this->recipeItems = array_values(array_filter($this->recipeItems, function($item) {
+            return !empty($item['ingredient_id']) && !empty($item['quantity']);
+        }));
+
+        // 2. VALIDASI KETAT
         $this->validate([
             'name' => 'required|string',
             'price' => 'required|numeric',
-            'category_id' => 'required',
-            'newImage' => 'nullable|image|max:1024', // Max 1MB
-            'recipeItems.*.ingredient_id' => 'required', // Validasi array
+            'category_id' => 'required|exists:categories,id', // WAJIB ADA DI TABEL KATEGORI
+            'newImage' => 'nullable|image|max:2048', // Max 2MB
+            // Validasi resep (boleh kosong kalau emang gak ada resep)
+            'recipeItems.*.ingredient_id' => 'required',
             'recipeItems.*.quantity' => 'required|numeric|min:1',
         ]);
 
-        DB::transaction(function () {
-            // 1. Simpan / Update Produk Utama
+        // 3. EKSEKUSI DATABASE
+        DB::beginTransaction();
+        try {
             $data = [
                 'name' => $this->name,
+                'slug' => Str::slug($this->name), // <--- INI OBATNYA! (Generate slug otomatis)
                 'price' => $this->price,
                 'category_id' => $this->category_id,
                 'description' => $this->description,
                 'is_active' => $this->is_active,
             ];
 
-            // Cek ada upload gambar baru gak?
             if ($this->newImage) {
                 $path = $this->newImage->store('products', 'public');
                 $data['image'] = $path;
@@ -96,26 +101,31 @@ class ProductForm extends Component
             if ($this->productId) {
                 $product = Product::find($this->productId);
                 $product->update($data);
-                // Hapus resep lama dulu biar gak duplikat, nanti diisi ulang
-                $product->recipes()->delete();
+                $product->recipes()->delete(); // Reset resep lama
             } else {
                 $product = Product::create($data);
             }
 
-            // 2. Simpan Resep (Looping)
+            // Simpan Resep Baru
             foreach ($this->recipeItems as $item) {
-                if(!empty($item['ingredient_id']) && !empty($item['quantity'])) {
-                    ProductRecipe::create([
-                        'product_id' => $product->id,
-                        'ingredient_id' => $item['ingredient_id'],
-                        'quantity' => $item['quantity']
-                    ]);
-                }
+                ProductRecipe::create([
+                    'product_id' => $product->id,
+                    'ingredient_id' => $item['ingredient_id'],
+                    'quantity' => $item['quantity']
+                ]);
             }
-        });
 
-        session()->flash('success', 'Menu berhasil disimpan!');
-        return redirect()->route('admin.products'); // Nanti kita arahkan ke halaman list menu
+            DB::commit(); // Simpan permanen
+
+            session()->flash('success', 'Menu berhasil disimpan!');
+            return redirect()->route('admin.products');
+
+        } catch (\Exception $e) {
+            DB::rollBack(); // Batalkan semua kalau error
+            
+            // --- JEBAKAN DEBUG: MUNCULIN ERROR DI LAYAR ---
+            session()->flash('error', 'Gagal menyimpan: ' . $e->getMessage());
+        }
     }
 
     public function render()

@@ -52,6 +52,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Finance
     Route::get('/dashboard/finance', \App\Livewire\Admin\FinanceIndex::class)->name('admin.finance');
+
+    Route::get('/dashboard/inventory/restock', \App\Livewire\Admin\RestockForm::class)->name('admin.inventory.restock');
 });
 
 Route::middleware('auth')->group(function () {

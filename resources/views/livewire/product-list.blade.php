@@ -6,7 +6,9 @@
             <div class="bg-white rounded-lg shadow-sm p-4 border border-gray-100 hover:shadow-md transition group">
                 <a href="{{ route('product.detail', $product->slug) }}">
                     <div class="h-40 bg-gray-200 rounded mb-4 overflow-hidden relative">
-                        <img src="https://placehold.co/400x300/E5E0D8/6F4E37?text={{ urlencode($product->name) }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <img src="{{ $product->image ? asset('storage/'.$product->image) : 'https://placehold.co/400x300/E5E0D8/6F4E37?text='.urlencode($product->name) }}" 
+                        alt="{{ $product->name }}" 
+                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                     </div>
                 </a>
                 

@@ -28,7 +28,7 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Satuan</label>
                         <select wire:model="unit" class="w-full rounded-md border-gray-300 shadow-sm focus:border-[#6F4E37] focus:ring focus:ring-[#6F4E37] focus:ring-opacity-50 py-2.5 px-3">
-                            <option value="gram">Kilogram (kg)</option>
+                            <option value="kilogram">Kilogram (kg)</option>
                             <option value="gram">Gram (gr)</option>
                             <option value="ml">Mililiter (ml)</option>
                             <option value="pcs">Pieces (pcs)</option>

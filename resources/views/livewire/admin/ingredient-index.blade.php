@@ -6,10 +6,16 @@
                 <p class="text-sm text-gray-500 mt-1">Monitoring inventory real-time</p>
             </div>
             
-            <a href="{{ route('admin.inventory.create') }}" class="bg-[#6F4E37] text-white px-4 py-2 rounded-lg hover:bg-[#5a3f2b] transition flex items-center gap-2 text-sm font-medium shadow-sm">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                Tambah Bahan
-            </a>
+            <div class="flex gap-2 mt-4 md:mt-0">
+                <a href="{{ route('admin.inventory.create') }}" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-200 transition text-sm font-bold border border-gray-300">
+                    + Master Data Baru
+                </a>
+
+                <a href="{{ route('admin.inventory.restock') }}" class="bg-[#6F4E37] text-white px-4 py-2 rounded-lg hover:bg-[#5a3f2b] transition flex items-center gap-2 text-sm font-bold shadow-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    Restock / Belanja
+                </a>
+            </div>
         </div>
 
         <div class="overflow-x-auto">

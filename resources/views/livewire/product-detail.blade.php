@@ -4,7 +4,9 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         
         <div class="aspect-square bg-gray-100 rounded-lg overflow-hidden relative">
-            <img src="https://placehold.co/600x600/E5E0D8/6F4E37?text={{ urlencode($product->name) }}" class="w-full h-full object-cover">
+            <img src="{{ $product->image ? asset('storage/'.$product->image) : 'https://placehold.co/600x600/E5E0D8/6F4E37?text='.urlencode($product->name) }}" 
+            alt="{{ $product->name }}" 
+            class="w-full h-full object-cover">
             
             @if(!$product->is_active)
                 <div class="absolute inset-0 bg-white/80 flex items-center justify-center">
