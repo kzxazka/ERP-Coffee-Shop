@@ -99,7 +99,7 @@ class Checkout extends Component
             session()->forget('cart');
 
             // 7. KIRIM SINYAL KE FRONTEND (POPUP)
-            $this->dispatch('trigger-payment', token: $snapToken);
+            $this->dispatch('trigger-payment', token: $snapToken, orderId: $order->id);
 
         } catch (\Exception $e) {
             DB::rollBack();

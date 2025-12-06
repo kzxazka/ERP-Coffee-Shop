@@ -88,11 +88,11 @@
         window.snap.pay(snapToken, {
             onSuccess: function(result){
                 alert("Pembayaran Berhasil!");
-                window.location.href = "/";
+                window.location.href = "/order/track/" + orderId;
             },
             onPending: function(result){
                 alert("Menunggu pembayaran...");
-                window.location.href = "/";
+                window.location.href = "/order/track/" + orderId;
             },
             onError: function(result){
                 alert("Pembayaran Gagal!");

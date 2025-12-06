@@ -1,65 +1,84 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\PaymentCallbackController; // <--- JANGAN LUPA IMPORT INI
 use Illuminate\Support\Facades\Route;
+
+// Controllers
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PaymentCallbackController;
+
+// Livewire Components (Public)
 use App\Livewire\ProductList;
 use App\Livewire\ProductDetail;
 use App\Livewire\Cart;
 use App\Livewire\Checkout;
+
+// Livewire Components (Customer)
+use App\Livewire\Customer\OrderTracker;
+
+// Livewire Components (Admin)
 use App\Livewire\Admin\OrderIndex;
+use App\Livewire\Admin\PosTransaction;
 use App\Livewire\Admin\IngredientIndex;
 use App\Livewire\Admin\IngredientForm;
+use App\Livewire\Admin\RestockForm;
+use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductForm;
+use App\Livewire\Admin\FinanceIndex;
 
-
-// --- RUTE UTAMA (PUBLIC) ---
+/*
+|--------------------------------------------------------------------------
+| RUTE PUBLIK (Bisa diakses tanpa login)
+|--------------------------------------------------------------------------
+*/
 Route::get('/', ProductList::class)->name('home');
 Route::get('/product/{slug}', ProductDetail::class)->name('product.detail');
 Route::get('/cart', Cart::class)->name('cart');
 Route::get('/checkout', Checkout::class)->name('checkout');
 
-// --- RUTE WEBHOOK (Jalur Khusus Midtrans) ---
-// Taruh disini biar aman (Gak perlu login)
+// Jalur Webhook Midtrans (Bypass CSRF di bootstrap/app.php)
 Route::post('payments/midtrans-notification', [PaymentCallbackController::class, 'receive']);
 
-// --- RUTE AUTH / DASHBOARD (Harus Login) ---
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', OrderIndex::class)->name('dashboard');
-    
-    
-    Route::get('/dashboard/pos', \App\Livewire\Admin\PosTransaction::class)->name('admin.pos');
 
-    // Inventory Routes
-    Route::get('/dashboard/inventory', IngredientIndex::class)->name('admin.inventory');
-    
-    // Tambah Bahan
-    Route::get('/dashboard/inventory/create', IngredientForm::class)->name('admin.inventory.create');
-    
-    // Edit Bahan (Pake ID)
-    Route::get('/dashboard/inventory/{id}/edit', IngredientForm::class)->name('admin.inventory.edit');
-
-    // Product Routes
-    Route::get('/dashboard/product/create', \App\Livewire\Admin\ProductForm::class)->name('admin.product.create');
-    Route::get('/dashboard/product/{id}/edit', \App\Livewire\Admin\ProductForm::class)->name('admin.product.edit');
-
-    // Product List (Menu Baru)
-    Route::get('/dashboard/products', \App\Livewire\Admin\ProductIndex::class)->name('admin.products');
-
-    // Create & Edit (Sudah ada kemarin, pastikan namanya match)
-    Route::get('/dashboard/products/create', \App\Livewire\Admin\ProductForm::class)->name('admin.product.create');
-    Route::get('/dashboard/products/{id}/edit', \App\Livewire\Admin\ProductForm::class)->name('admin.product.edit');
-
-    // Finance
-    Route::get('/dashboard/finance', \App\Livewire\Admin\FinanceIndex::class)->name('admin.finance');
-
-    Route::get('/dashboard/inventory/restock', \App\Livewire\Admin\RestockForm::class)->name('admin.inventory.restock');
-});
-
+/*
+|--------------------------------------------------------------------------
+| RUTE AUTHENTICATED (Harus Login)
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth')->group(function () {
+    
+    // --- FITUR CUSTOMER ---
+    Route::get('/order/track/{orderId}', OrderTracker::class)->name('customer.order.track');
+    Route::get('/pesanan', \App\Livewire\Customer\OrderHistory::class)->name('customer.orders');
+
+    // --- PROFIL USER ---
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // --- DASHBOARD ADMIN & STAFF (Perlu Verifikasi Email) ---
+    Route::middleware('verified')->group(function () {
+        
+        // 1. Dashboard Utama (Daftar Pesanan)
+        Route::get('/dashboard', OrderIndex::class)->name('dashboard');
+
+        // 2. POS (Kasir Manual)
+        Route::get('/dashboard/pos', PosTransaction::class)->name('admin.pos');
+
+        // 3. Manajemen Menu (Produk)
+        Route::get('/dashboard/products', ProductIndex::class)->name('admin.products');
+        Route::get('/dashboard/products/create', ProductForm::class)->name('admin.product.create');
+        Route::get('/dashboard/products/{id}/edit', ProductForm::class)->name('admin.product.edit');
+
+        // 4. Inventory (Stok Bahan Baku)
+        Route::get('/dashboard/inventory', IngredientIndex::class)->name('admin.inventory');
+        Route::get('/dashboard/inventory/create', IngredientForm::class)->name('admin.inventory.create');
+        Route::get('/dashboard/inventory/{id}/edit', IngredientForm::class)->name('admin.inventory.edit');
+        Route::get('/dashboard/inventory/restock', RestockForm::class)->name('admin.inventory.restock');
+
+        // 5. Keuangan
+        Route::get('/dashboard/finance', FinanceIndex::class)->name('admin.finance');
+    });
+
 });
 
 require __DIR__.'/auth.php';

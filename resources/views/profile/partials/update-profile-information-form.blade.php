@@ -47,8 +47,16 @@
             @endif
         </div>
 
+        <div>
+            <x-input-label for="phone" :value="__('Nomor WhatsApp')" class="text-[#6F4E37] font-bold" />
+            <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full rounded-xl border-gray-300 focus:border-[#6F4E37] focus:ring-[#6F4E37]" :value="old('phone', $user->phone)" required autocomplete="tel" />
+            <x-input-error class="mt-2" :messages="$errors->get('phone')" />
+        </div>
+
         <div class="flex items-center gap-4">
-            <x-primary-button>{{ __('Save') }}</x-primary-button>
+            <x-primary-button class="bg-[#6F4E37] hover:bg-[#5a3f2b] text-white border-transparent">
+                {{ __('Simpan Perubahan') }}
+            </x-primary-button>
 
             @if (session('status') === 'profile-updated')
                 <p
@@ -56,8 +64,8 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-gray-600"
-                >{{ __('Saved.') }}</p>
+                    class="text-sm text-green-600 font-bold"
+                >{{ __('Berhasil Disimpan.') }}</p>
             @endif
         </div>
     </form>
