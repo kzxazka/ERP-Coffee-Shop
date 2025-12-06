@@ -110,13 +110,21 @@
                     <span class="text-xl font-bold text-[#6F4E37]">Rp {{ number_format($order->total_price, 0, ',', '.') }}</span>
                 </div>
 
-                <div class="pb-4" x-data>
+                <div class="pb-4">
                     @if($order->status == 'pending')
-                        <button onclick="window.payOrder('{{ $order->snap_token }}')" 
-                                class="w-full bg-[#6F4E37] text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-[#5a3f2b] transition active:scale-95 flex justify-center items-center gap-2 cursor-pointer">
-                            <span>Bayar Sekarang</span>
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                        </button>
+                        
+                        @if($order->snap_token)
+                            <button onclick="payOrderGlobal('{{ $order->snap_token }}')" 
+                                    class="w-full bg-[#6F4E37] text-white py-3.5 rounded-xl font-bold shadow-lg hover:bg-[#5a3f2b] transition active:scale-95 flex justify-center items-center gap-2 cursor-pointer">
+                                <span>Bayar Sekarang</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </button>
+                        @else
+                            <div class="bg-yellow-100 text-yellow-800 p-3 rounded-lg text-xs text-center">
+                                Menunggu Token Pembayaran... <br> (Coba Refresh Halaman)
+                            </div>
+                        @endif
+
                     @else
                         <a href="/" class="block w-full border border-gray-300 text-gray-600 text-center py-3 rounded-xl font-bold hover:bg-gray-50">
                             Pesan Lagi
@@ -128,53 +136,3 @@
         </div>
     </div>
 </div>
-
-@if($order->status == 'pending')
-    @script
-    <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
-
-    <script>
-        // Kita bikin fungsi ini Global biar bisa dipanggil dari mana aja
-        window.payOrder = function(snapToken) {
-            
-            console.log("Tombol Bayar Diklik! Token:", snapToken);
-
-            // 1. Cek apakah Token Kosong?
-            if (!snapToken) {
-                alert("Error: Token Pembayaran Kosong (Null). Cek Backend!");
-                return;
-            }
-
-            // 2. Cek apakah Library Midtrans (Snap) sudah ke-load?
-            if (typeof window.snap === 'undefined') {
-                alert("Error: Library Midtrans Gagal Dimuat. Cek Koneksi Internet atau Client Key.");
-                console.error("Snap JS belum ready. Pastikan data-client-key benar.");
-                return;
-            }
-
-            // 3. Eksekusi Popup
-            try {
-                window.snap.pay(snapToken, {
-                    onSuccess: function(result){ 
-                        console.log("Sukses:", result);
-                        window.location.reload(); 
-                    },
-                    onPending: function(result){ 
-                        console.log("Pending:", result);
-                        window.location.reload(); 
-                    },
-                    onError: function(result){ 
-                        console.error("Error Midtrans:", result);
-                        alert("Pembayaran Gagal!"); 
-                    },
-                    onClose: function(){ 
-                        console.log('Popup ditutup user'); 
-                    }
-                });
-            } catch (error) {
-                alert("Terjadi kesalahan sistem: " + error.message);
-            }
-        }
-    </script>
-    @endscript
-@endif

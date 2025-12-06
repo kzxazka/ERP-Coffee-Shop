@@ -14,6 +14,33 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
+
+    <!-- MIDTRANS SNAP JS GLOBAL UNTUK PEMBAYARAN -->
+    <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+    
+    <script>
+        function payOrderGlobal(snapToken) {
+            console.log("Memulai pembayaran dengan token:", snapToken);
+            
+            if (!snapToken) {
+                alert("Token Pembayaran belum ada. Mohon tunggu sebentar atau refresh halaman.");
+                return;
+            }
+
+            if (typeof window.snap === 'undefined') {
+                alert("Sistem Pembayaran sedang memuat... Coba klik lagi dalam 3 detik.");
+                return;
+            }
+
+            window.snap.pay(snapToken, {
+                onSuccess: function(result){ window.location.reload(); },
+                onPending: function(result){ window.location.reload(); },
+                onError: function(result){ alert("Pembayaran Gagal!"); },
+                onClose: function(){ console.log('Popup ditutup'); }
+            });
+        }
+    </script>
+</head>
 </head>
 <body class="bg-gray-50 text-gray-800 antialiased pb-24 md:pb-0">
 
