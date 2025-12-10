@@ -14,10 +14,19 @@ class ProductIndex extends Component
 
     public function delete($id)
     {
-        $product = Product::find($id);
-        if ($product) {
+        try {
+            $product = Product::findOrFail($id);
             $product->delete();
-            session()->flash('success', 'Menu berhasil dihapus!');
+            
+            session()->flash('success', 'Produk berhasil dihapus.');
+            
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Cek error code 23000 (Integrity constraint violation)
+            if ($e->getCode() == "23000") {
+                session()->flash('error', 'Gagal menghapus! Produk ini sudah ada di riwayat transaksi. Silakan non-aktifkan saja statusnya.');
+            } else {
+                session()->flash('error', 'Terjadi kesalahan sistem.');
+            }
         }
     }
 

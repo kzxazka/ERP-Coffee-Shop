@@ -23,6 +23,8 @@ class User extends Authenticatable
         'password',
         'phone', // <--- Tambah ini
         'role', 
+        'otp_code', // <--- Tambah ini
+        'otp_expires_at', // <--- Tambah ini
     ];
 
     /**

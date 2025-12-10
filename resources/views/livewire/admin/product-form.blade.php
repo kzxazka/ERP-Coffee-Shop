@@ -129,3 +129,18 @@
         </div>
     </form>
 </div>
+
+<script>
+    document.addEventListener('livewire:init', () => {
+        // Mendengarkan error upload spesifik dari Livewire
+        Livewire.hook('upload:error', (name, error) => {
+            alert("DEBUG JS: Upload Gagal!\n\nPesan Error: " + error);
+            console.error("Detail Error Upload:", error);
+        });
+
+        // Mendengarkan progress (buat mastiin jalan)
+        Livewire.hook('upload:progress', (name, progress) => {
+            console.log("Sedang upload: " + progress + "%");
+        });
+    });
+</script>

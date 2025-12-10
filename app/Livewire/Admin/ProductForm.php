@@ -11,6 +11,8 @@ use App\Models\Ingredient;
 use App\Models\ProductRecipe;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Validate;
+use Illuminate\Support\Facades\Log;
 
 #[Layout('components.layouts.admin')]
 class ProductForm extends Component
@@ -26,6 +28,38 @@ class ProductForm extends Component
 
     // Data Resep
     public $recipeItems = []; 
+
+    // debugging 
+    public function updatedNewImage()
+    {
+        // 1. Cek apakah properti terisi
+        if (!$this->newImage) {
+            Log::error('DEBUG UPLOAD: Method updatedNewImage jalan, tapi $this->newImage KOSONG/NULL.');
+            return;
+        }
+
+        try {
+            // 2. Cek apakah ada error bawaan PHP
+            if ($this->newImage->getError() !== 0) {
+                Log::error('DEBUG UPLOAD: Ada Error PHP. Code: ' . $this->newImage->getError());
+                // Code 1 = Upload Max Filesize (php.ini)
+                // Code 2 = Max File Size (HTML Form)
+                return;
+            }
+
+            // 3. Log detail file yang berhasil masuk temp
+            Log::info('DEBUG UPLOAD SUKSES: ', [
+                'Nama File' => $this->newImage->getClientOriginalName(),
+                'Ukuran (KB)' => $this->newImage->getSize() / 1024,
+                'Tipe Mime' => $this->newImage->getMimeType(),
+                'Path Temp' => $this->newImage->getRealPath(),
+            ]);
+
+        } catch (\Exception $e) {
+            // 4. Tangkap error sistem lain
+            Log::error('DEBUG UPLOAD CRASH: ' . $e->getMessage());
+        }
+    }
 
     public function mount($id = null)
     {
@@ -75,7 +109,7 @@ class ProductForm extends Component
             'name' => 'required|string',
             'price' => 'required|numeric',
             'category_id' => 'required|exists:categories,id', // WAJIB ADA DI TABEL KATEGORI
-            'newImage' => 'nullable|image|max:2048', // Max 2MB
+            'newImage' => 'nullable|image|max:10240', // Max 2MB
             // Validasi resep (boleh kosong kalau emang gak ada resep)
             'recipeItems.*.ingredient_id' => 'required',
             'recipeItems.*.quantity' => 'required|numeric|min:1',

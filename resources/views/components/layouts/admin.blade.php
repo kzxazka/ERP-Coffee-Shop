@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Sore Coffee</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script src="//unpkg.com/alpinejs" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
@@ -54,6 +53,13 @@
                     {{ request()->routeIs('admin.finance') ? 'bg-[#6F4E37] text-white shadow-lg' : 'text-gray-400 hover:bg-[#333] hover:text-white' }}">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.finance') ? 'text-white' : 'text-gray-500 group-hover:text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Keuangan
+                </a>
+
+                <a href="{{ route('admin.promo') }}" 
+                    class="flex items-center px-3 py-3 rounded-lg transition-all duration-200 group
+                    {{ request()->routeIs('admin.promo') ? 'bg-[#6F4E37] text-white shadow-lg' : 'text-gray-400 hover:bg-[#333] hover:text-white' }}">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.promo') ? 'text-white' : 'text-gray-500 group-hover:text-white' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                    Promo Blast
                 </a>
                 
                 <div class="pt-4 mt-4 border-t border-gray-700">

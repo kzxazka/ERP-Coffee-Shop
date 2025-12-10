@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 // Controllers
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PaymentCallbackController;
+use App\Http\Controllers\Auth\RegisteredUserController;
 
 // Livewire Components (Public)
 use App\Livewire\ProductList;
@@ -25,6 +26,11 @@ use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductForm;
 use App\Livewire\Admin\FinanceIndex;
 
+// app Services
+use App\Services\WhatsappService;
+
+use App\Models\Order;
+
 /*
 |--------------------------------------------------------------------------
 | RUTE PUBLIK (Bisa diakses tanpa login)
@@ -37,6 +43,18 @@ Route::get('/checkout', Checkout::class)->name('checkout');
 
 // Jalur Webhook Midtrans (Bypass CSRF di bootstrap/app.php)
 Route::post('payments/midtrans-notification', [PaymentCallbackController::class, 'receive']);
+
+// Route untuk menampilkan form OTP
+Route::get('/verify-otp', [RegisteredUserController::class, 'showVerifyForm'])
+    ->name('otp.verify');
+
+// Route untuk memproses submit OTP
+Route::post('/verify-otp', [RegisteredUserController::class, 'verifyOtp'])
+    ->name('otp.check');
+    
+    // Tambahkan di bawah route OTP yang sebelumnya
+Route::post('/verify-otp/resend', [RegisteredUserController::class, 'resendOtp'])
+    ->name('otp.resend');
 
 
 /*
@@ -77,8 +95,30 @@ Route::middleware('auth')->group(function () {
 
         // 5. Keuangan
         Route::get('/dashboard/finance', FinanceIndex::class)->name('admin.finance');
+
+        // 6. Promo Blast
+        Route::get('/dashboard/promo', \App\Livewire\Admin\PromoForm::class)->name('admin.promo');
+
+        // Rute Cetak Struk (WAJIB ADA)
+        Route::get('/dashboard/print/{orderId}', function($orderId) {
+            $order = Order::with('orderItems.product')->findOrFail($orderId);
+            return view('admin.receipt', ['order' => $order]);
+        })->name('admin.print');
     });
 
 });
+
+// oute::get('/tes-wa', function () {
+    // Masukkan nomor HP kamu sendiri disini (Gunakan 08xx atau 628xx)
+    // $nomorTujuan = '085718406768'; // <--- GANTI NOMOR INI
+    
+    // $hasil = WhatsappService::send($nomorTujuan, "Halo Bos! Ini tes notifikasi WA dari Sore Coffee ☕");
+
+    // if ($hasil) {
+        // return "✅ SUKSES! Cek HP kamu sekarang.";
+    // } else {
+        // return "❌ GAGAL. Cek file storage/logs/laravel.log buat liat errornya.";
+    // }
+// });
 
 require __DIR__.'/auth.php';
