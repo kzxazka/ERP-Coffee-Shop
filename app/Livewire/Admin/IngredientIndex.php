@@ -15,4 +15,14 @@ class IngredientIndex extends Component
             'ingredients' => Ingredient::orderBy('name')->get()
         ]);
     }
+
+    public function delete($id)
+    {
+        $ingredient = Ingredient::find($id);
+
+        if ($ingredient) {
+            $ingredient->delete();
+            session()->flash('success', 'Bahan baku berhasil dihapus!');
+        }
+    }
 }

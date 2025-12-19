@@ -13,6 +13,7 @@ use App\Livewire\ProductDetail;
 use App\Livewire\Cart;
 use App\Livewire\Checkout;
 
+
 // Livewire Components (Customer)
 use App\Livewire\Customer\OrderTracker;
 
@@ -24,6 +25,7 @@ use App\Livewire\Admin\IngredientForm;
 use App\Livewire\Admin\RestockForm;
 use App\Livewire\Admin\ProductIndex;
 use App\Livewire\Admin\ProductForm;
+use App\Livewire\Admin\CategoryManager;
 use App\Livewire\Admin\FinanceIndex;
 
 // app Services
@@ -86,17 +88,20 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard/products', ProductIndex::class)->name('admin.products');
         Route::get('/dashboard/products/create', ProductForm::class)->name('admin.product.create');
         Route::get('/dashboard/products/{id}/edit', ProductForm::class)->name('admin.product.edit');
+        
+        // 4. Manajemen Kategori (BARU) 
+        Route::get('/dashboard/categories', CategoryManager::class)->name('admin.categories');
 
-        // 4. Inventory (Stok Bahan Baku)
+        // 5. Inventory (Stok Bahan Baku)
         Route::get('/dashboard/inventory', IngredientIndex::class)->name('admin.inventory');
         Route::get('/dashboard/inventory/create', IngredientForm::class)->name('admin.inventory.create');
         Route::get('/dashboard/inventory/{id}/edit', IngredientForm::class)->name('admin.inventory.edit');
         Route::get('/dashboard/inventory/restock', RestockForm::class)->name('admin.inventory.restock');
 
-        // 5. Keuangan
+        // 6. Keuangan
         Route::get('/dashboard/finance', FinanceIndex::class)->name('admin.finance');
 
-        // 6. Promo Blast
+        // 7. Promo Blast
         Route::get('/dashboard/promo', \App\Livewire\Admin\PromoForm::class)->name('admin.promo');
 
         // Rute Cetak Struk (WAJIB ADA)
