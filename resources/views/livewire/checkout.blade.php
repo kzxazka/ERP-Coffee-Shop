@@ -54,51 +54,56 @@
         </div>
     </div>
 
+    {{-- Container ini penting buat nyimpen Client Key --}}
     <div id="snap-container" data-client-key="{{ config('services.midtrans.client_key') }}"></div>
 
-</div> {{-- <<--- TUTUP PEMBUNGKUS UTAMA --}}
+</div>
 
 @script
 <script>
+    // 1. SETUP MIDTRANS SCRIPT OTOMATIS (SANDBOX / PRODUCTION)
     const clientKey = document.getElementById('snap-container').getAttribute('data-client-key');
     const script = document.createElement('script');
-    script.src = "https://app.sandbox.midtrans.com/snap/snap.js";
+    
+    // Logic Blade buat nentuin URL Script
+    const isProduction = {{ config('services.midtrans.is_production') ? 'true' : 'false' }};
+    script.src = isProduction 
+        ? "https://app.midtrans.com/snap/snap.js" 
+        : "https://app.sandbox.midtrans.com/snap/snap.js";
+        
     script.setAttribute('data-client-key', clientKey);
     document.head.appendChild(script);
 
+    // 2. EVENT LISTENER PEMBAYARAN
     Livewire.on('trigger-payment', (data) => {
-        // Kita debug dulu biar kamu liat isinya
-        console.log("Data dari Controller:", data); 
-        // 1. KITA INTIP DULU ISINYA APA
-        console.log("=== INI DATA DARI BACKEND ===");
-        console.log(data); 
-        console.log("=============================");
+        // Livewire 3 kadang ngirim data dalam bentuk array, kadang object langsung
+        // Kita handle dua-duanya biar aman
+        const payload = Array.isArray(data) ? data[0] : data;
 
-        // Ambil string token yang asli dari dalam object
-        let snapToken = data.token; 
+        console.log("PAYLOAD RECEIVED:", payload);
 
-        console.log("Token Asli:", snapToken); // Harusnya muncul kode aneh kayak "c124-xxx-xxx"
+        const snapToken = payload.token;
+        const orderId = payload.orderId; // <--- INI PENTING BUAT REDIRECT
 
-        // Pastikan tokennya string, bukan object
-        if (typeof snapToken !== 'string') {
-            alert("Token Midtrans formatnya salah!");
+        if (!snapToken) {
+            alert("Error: Token pembayaran tidak ditemukan.");
             return;
         }
 
         window.snap.pay(snapToken, {
             onSuccess: function(result){
-                alert("Pembayaran Berhasil!");
+                // Redirect ke halaman tracking pakai ID yang bener
                 window.location.href = "/order/track/" + orderId;
             },
             onPending: function(result){
-                alert("Menunggu pembayaran...");
                 window.location.href = "/order/track/" + orderId;
             },
             onError: function(result){
-                alert("Pembayaran Gagal!");
+                alert("Pembayaran Gagal! Silakan coba lagi.");
+                console.error(result);
             },
             onClose: function(){
-                console.log('Customer tutup popup');
+                console.log('Customer tutup popup tanpa bayar');
             }
         });
     });

@@ -17,8 +17,11 @@
     </style>
 
     <!-- MIDTRANS SNAP JS GLOBAL UNTUK PEMBAYARAN -->
-    <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
-    
+    @if(config('services.midtrans.is_production'))
+        <script src="https://app.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+    @else
+        <script src="https://app.sandbox.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+    @endif
     <script>
         function payOrderGlobal(snapToken) {
             console.log("Memulai pembayaran dengan token:", snapToken);
