@@ -42,4 +42,11 @@ return [
         'snap_url' => env('MIDTRANS_SNAP_URL'),
     ],
 
+    'fonnte' => [
+        'token' => env('FONNTE_TOKEN'),
+    ],
+
+    'whatsapp' => [
+        'driver' => env('WHATSAPP_DRIVER', 'fonnte'),
+    ],
 ];

@@ -9,39 +9,31 @@ class WhatsappService
 {
     public static function send($target, $message)
     {
-        // Ambil settingan dari .env
-        $mode = env('WHATSAPP_DRIVER', 'log'); 
-        $token = env('FONNTE_TOKEN');
+        $token = config('services.fonnte.token'); // ✅ Pake Config, bukan Env
 
-        // --- MODE 1: SIMULASI (LOG) ---
-        if ($mode == 'log') {
-            Log::info("[SIMULASI WA] Ke: $target | Pesan: $message");
-            return true;
+        if (!$token) {
+            Log::error('WA Error: Token Fonnte belum diset di .env');
+            return false;
         }
 
-        // --- MODE 2: KIRIM BENERAN (FONNTE) ---
-        if ($mode == 'fonnte') {
-            try {
-                $response = Http::withHeaders([
-                    'Authorization' => $token,
-                ])
-                ->withoutVerifying()
-                ->post('https://api.fonnte.com/send', [
-                    'target' => $target,
-                    'message' => $message,
-                ]);
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $token,
+            ])->post('https://api.fonnte.com/send', [
+                'target' => $target,
+                'message' => $message,
+            ]);
 
-                // Cek respon Fonnte
-                if ($response->successful()) {
-                    return true;
-                } else {
-                    Log::error("Fonnte Error: " . $response->body());
-                    return false;
-                }
-            } catch (\Exception $e) {
-                Log::error("Gagal konek Fonnte: " . $e->getMessage());
+            // Cek response
+            if ($response->successful()) {
+                return true;
+            } else {
+                Log::error('WA Gagal Kirim: ' . $response->body());
                 return false;
             }
+        } catch (\Exception $e) {
+            Log::error('WA Exception: ' . $e->getMessage());
+            return false;
         }
     }
 }

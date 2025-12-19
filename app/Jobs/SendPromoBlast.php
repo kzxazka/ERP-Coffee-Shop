@@ -63,7 +63,7 @@ class SendPromoBlast implements ShouldQueue
 
                     // Request ke API Fonnte
                     $response = Http::withHeaders([
-                        'Authorization' => 'TOKEN_FONNTE_KAMU_DISINI', // <--- GANTI TOKEN INI !!!
+                        'Authorization' => config('services.fonnte.token'), // <--- GANTI TOKEN INI !!!
                     ])->post('https://api.fonnte.com/send', [
                         'target' => $target,
                         'message' => "Halo Kak {$user->name}!\n\n" . $this->promo->message . "\n\nKode Voucher: *" . $this->promo->voucher_code . "*\n\nYuk ke Sore Coffee sekarang!",

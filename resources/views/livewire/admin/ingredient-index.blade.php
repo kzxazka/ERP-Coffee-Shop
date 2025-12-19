@@ -64,6 +64,14 @@
                             <a href="{{ route('admin.inventory.edit', $item->id) }}" class="text-[#6F4E37] hover:text-[#4A332A] hover:underline">
                                 Edit
                             </a>
+
+                            <span class="text-gray-300">|</span>
+                            
+                            <button wire:click="delete({{ $item->id }})" 
+                                    wire:confirm="Yakin mau hapus stok {{ $item->name }}? Data tidak bisa dikembalikan."
+                                    class="text-red-500 hover:text-red-700 transition">
+                                Hapus
+                            </button>
                         </td>
                     </tr>
                     @endforeach
